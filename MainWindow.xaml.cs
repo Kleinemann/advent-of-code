@@ -11,6 +11,8 @@ namespace Advent_of_Code
     /// </summary>
     public partial class MainWindow : Window
     {
+        Dictionary<int, List<DayBase>> yearDay = new Dictionary<int, List<DayBase>>();
+
         public MainWindow()
         {
             InitializeComponent();
@@ -20,11 +22,11 @@ namespace Advent_of_Code
 
         void InitDays()
         {
-            List<DayBase> days = new List<DayBase>();
+            //List<DayBase> days = new List<DayBase>();
 
             var types = Assembly.GetExecutingAssembly().GetTypes().Where(t => t.Name.Contains("Day"));
 
-            CheckBox cbLast = null;
+            //CheckBox cbLast = null;
 
             foreach (Type type in types)
             {
@@ -36,17 +38,34 @@ namespace Advent_of_Code
                 int.TryParse(type.Namespace.Substring(type.Namespace.Length - 4), out day.Year);
                 int.TryParse(type.Name.Substring(3), out day.Day);
 
-                days.Add(day);
+                if(!yearDay.ContainsKey(day.Year))
+                    yearDay.Add(day.Year, new List<DayBase>());
 
-                CheckBox cb = new CheckBox();
-                cb.Content = $"{day.Year}__{day.Day}";
-                cb.DataContext = day;
-                lvDays.Items.Add(cb);
+                yearDay[day.Year].Add(day);
 
-                cbLast = cb;
+                //days.Add(day);
+
+                //CheckBox cb = new CheckBox();
+                //cb.Content = $"{day.Year}__{day.Day}";
+                //cb.DataContext = day;
+                //lvDays.Items.Add(cb);
+
+                //cbLast = cb;
             }
 
-            cbLast.IsChecked = true;
+            int highestYear = yearDay.Keys.Max();
+
+            foreach (int year in yearDay.Keys)
+            {
+                ComboBoxItem cbi = new ComboBoxItem();
+                cbi.Content = year.ToString();
+                cbYear.Items.Add(cbi);
+
+                if(year == highestYear)
+                    cbYear.SelectedItem = cbi;  
+            }
+
+            //cbLast.IsChecked = true;
         }
 
         void DoSelectedDays()
@@ -85,9 +104,31 @@ namespace Advent_of_Code
 
         private void btnRun_Click(object sender, RoutedEventArgs e)
         {
+            txtLog.Text = string.Empty;
             Mouse.OverrideCursor = Cursors.Wait;
             DoSelectedDays();
             Mouse.OverrideCursor = null;
+        }
+
+        private void cbYear_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if(cbYear.SelectedItem == null)
+                return;
+
+            ComboBoxItem cbi = cbYear.SelectedItem as ComboBoxItem;
+
+            int year = int.Parse(cbi.Content.ToString());
+
+            foreach(DayBase db in yearDay[year])
+            {
+                CheckBox cb = new CheckBox();
+                cb.Content = $"{db.Year}__{db.Day}";
+                cb.DataContext = db;
+                lvDays.Items.Add(cb);
+
+                if(db == yearDay[year].Last())
+                    cb.IsChecked = true;
+            }
         }
     }
 }

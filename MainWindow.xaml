@@ -14,14 +14,16 @@
 
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
         <Button x:Name="btnRun" Content="Run" Click="btnRun_Click"/>
 
-        <ListView x:Name="lvDays" Grid.Row="1"/>
+        <ComboBox x:Name="cbYear" Grid.Row="1" SelectionChanged="cbYear_SelectionChanged"/>
+        <ListView x:Name="lvDays" Grid.Row="2"/>
 
-        <TextBox x:Name="txtLog" ClipToBounds="True" Grid.Column="1" Grid.RowSpan="2"/>
+        <TextBox x:Name="txtLog" ClipToBounds="True" Grid.Column="1" Grid.RowSpan="3"/>
     </Grid>
 </Window>
 
