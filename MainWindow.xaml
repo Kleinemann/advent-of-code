@@ -23,7 +23,7 @@
         <ComboBox x:Name="cbYear" Grid.Row="1" SelectionChanged="cbYear_SelectionChanged"/>
         <ListView x:Name="lvDays" Grid.Row="2"/>
 
-        <TextBox x:Name="txtLog" ClipToBounds="True" Grid.Column="1" Grid.RowSpan="3"/>
+        <TextBox x:Name="txtLog" ClipToBounds="True" Grid.Column="1" Grid.RowSpan="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"/>
     </Grid>
 </Window>
 

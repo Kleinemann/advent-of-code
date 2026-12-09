@@ -115,6 +115,8 @@ namespace Advent_of_Code
             if(cbYear.SelectedItem == null)
                 return;
 
+            lvDays.Items.Clear();
+
             ComboBoxItem cbi = cbYear.SelectedItem as ComboBoxItem;
 
             int year = int.Parse(cbi.Content.ToString());
