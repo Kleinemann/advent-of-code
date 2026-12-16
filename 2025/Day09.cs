@@ -51,20 +51,7 @@ namespace Advent_of_Code._2025
 
         public override void DoPart2()
         {
-            var count = 0;
-            int floor = 0;
-            foreach (char c in Part2.Input)
-            {
-                count++;
-
-                if (c == '(')
-                    floor++;
-                if (c == ')')
-                    floor--;
-
-                if(floor == -1)
-                    break;
-            }
+            long count = 0;
 
             Part2.Output = $"Character = {count}";
         }
