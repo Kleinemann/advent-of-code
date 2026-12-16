@@ -1,6 +1,7 @@
 ﻿using Advent_of_Code.Elemente;
 using System.IO;
 using System.Security.Cryptography;
+using System.Windows.Controls;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Media3D;
 
@@ -10,7 +11,10 @@ namespace Advent_of_Code._2026
     {
         internal static Dictionary<int, Light> LIGHTS = new Dictionary<int, Light>();
 
-        int[,] grid;
+        Dictionary<Coordinate, int> grid = new Dictionary<Coordinate, int>();
+
+        Coordinate Min;
+        Coordinate Max;
 
         public Day06()
         {
@@ -32,6 +36,17 @@ namespace Advent_of_Code._2026
                 Y = y;
             }
 
+            public static Coordinate operator + (Coordinate a, Coordinate b)
+            {
+                return new Coordinate(a.X + b.X, a.Y + b.Y);
+            }
+
+            public static Coordinate operator -(Coordinate a, Coordinate b)
+            {
+                return new Coordinate(a.X - b.X, a.Y - b.Y);
+            }
+
+
             public override string ToString()
             {
                 return $"X: {X} | Y: {Y}";
@@ -44,7 +59,7 @@ namespace Advent_of_Code._2026
             internal List<int> IDS = new List<int>();
             internal List<int> wiredIDS = new List<int>();
 
-            internal Coordinate Coord = null;
+            internal Coordinate Coord;
 
             internal Light(int id)
             {
@@ -137,7 +152,7 @@ namespace Advent_of_Code._2026
             {
                 for (int x = 0; x < gridSize; x++)
                 {
-                    output += $"{grid[x, y]}";
+                    output += $"{grid[new Coordinate(x, y)]}";
 
                     if (x < gridSize - 1)
                         output += "---";
@@ -168,8 +183,6 @@ namespace Advent_of_Code._2026
         {
             int gridSize = (int)Math.Sqrt(LIGHTS.Count);
 
-            grid = new int[gridSize, gridSize];
-
             //Suche nach einer Kante
             List<Light> ls = LIGHTS.Where(kv => kv.Value.IDS.Count == 2).ToDictionary().Values.ToList();
 
@@ -192,32 +205,32 @@ namespace Advent_of_Code._2026
                     {
                         if (x == 0)
                         {
-                            grid[x, y] = path[x];
+                            grid[new Coordinate(x, y)] = path[x];
                         }
                         else
                         {
-                            grid[x, y] = path[x];
+                            grid[new Coordinate(x, y)] = path[x];
                             LIGHTS[path[x - 1]].WireID(path[x]);
                         }
                     }
                     else
                     {
-                        int upper = grid[x, y - 1];
+                        int upper = grid[new Coordinate(x, y - 1)];
                         List<int> free = LIGHTS[upper].GetFreeConnections();
 
                         if (free.Count == 1)
                         {
-                            grid[x, y] = free[0];
+                            grid[new Coordinate(x, y)] = free[0];
                             LIGHTS[free[0]].WireID(upper);
 
                             if (x > 0)
                             {
-                                LIGHTS[free[0]].WireID(grid[x - 1, y]);
+                                LIGHTS[free[0]].WireID(grid[new Coordinate(x - 1, y)]);
                             }
                         }
                     }
 
-                    LIGHTS[grid[x, y]].Coord = new Coordinate(x, y);
+                    LIGHTS[grid[new Coordinate(x, y)]].Coord = new Coordinate(x, y);
                 }
             }
         }
@@ -268,16 +281,21 @@ namespace Advent_of_Code._2026
         }
 
 
+        public void ReadMinMax()
+        {
+            int xMin = grid.Min(c => c.Key.X);
+            int xMax = grid.Max(c => c.Key.X);
+
+        }
+
         public override void DoPart1()
         {
             CalcConnections();
             ConnectionsToGrid();
 
-            Part1.Output = PrintGrid();
-
             int center = (int)(Math.Sqrt(LIGHTS.Count) / 2);
 
-            int nr = grid[center, center];
+            int nr = grid[new Coordinate(Max.X, Max.Y)];
 
 
 
@@ -285,15 +303,42 @@ namespace Advent_of_Code._2026
         }
 
 
-        public Light CheckCoordinates()
+        public bool CheckCoordinates()
         {
             bool isExample = Part1.Input.Length < 100;
 
             Coordinate l1 = isExample ? new Coordinate(11,20) : new Coordinate(47,30);
             Coordinate l2 = isExample ? new Coordinate(10, 22) : new Coordinate(29, 59);
+            Coordinate l3 = isExample ? new Coordinate(12, 20) : new Coordinate(56, 35);
+
+            return LIGHTS[1].Coord == l1 && LIGHTS[2].Coord == l2 && LIGHTS[3].Coord == l3;
+        }
+
+        public void moveCoordinate()
+        {
+            bool isExample = Part1.Input.Length < 100;
+
+            Coordinate l1 = isExample ? new Coordinate(11, 20) : new Coordinate(47, 30);
+            Coordinate l2 = isExample ? new Coordinate(10, 22) : new Coordinate(29, 59);
             Coordinate L3 = isExample ? new Coordinate(12, 20) : new Coordinate(56, 35);
 
-            return isExample ? LIGHTS[7] : LIGHTS[2026];
+            Coordinate offset = l1 - LIGHTS[1].Coord;
+
+            ReadMinMax();
+
+            Dictionary<Coordinate, int> tmpGrid = new Dictionary<Coordinate, int>();
+
+            foreach(Light light in LIGHTS.Values)
+            {
+                int x = light.Coord.X + offset.X;
+                int y = light.Coord.Y + offset.Y;
+
+                light.Coord = new Coordinate(x, y);
+
+                tmpGrid[new Coordinate(x, y)] = light.ID;
+            }
+
+            grid = tmpGrid;
         }
 
 
@@ -301,7 +346,20 @@ namespace Advent_of_Code._2026
         {
             var output = string.Empty;
 
-            Light light = CheckCoordinates();
+            for (int r = 0; r < 4; r++)
+            {
+                moveCoordinate();
+                bool fit = CheckCoordinates();
+
+                if (fit)
+                {
+                    break;
+                }
+            }
+
+            Part1.Output = PrintGrid();
+
+            Light light = Part1.Input.Length < 100 ? LIGHTS[7] : LIGHTS[2026];
 
             Part2.Output = $"Coords = {light.ID} => {light.Coord}";
         }
