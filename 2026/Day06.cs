@@ -21,6 +21,17 @@ namespace Advent_of_Code._2026
             Part2.Input = Part1.Input;
         }
 
+        internal class Coordinate
+        {
+            internal int X, Y;
+
+            internal Coordinate(int x, int y)
+            {
+                X = x;
+                Y = y;
+            }
+        }
+
         internal class Light
         {
             internal int ID;
@@ -118,7 +129,7 @@ namespace Advent_of_Code._2026
             {
                 for (int x = 0; x < gridSize; x++)
                 {
-                    output += $"{grid[y, x]}";
+                    output += $"{grid[x, y]}";
 
                     if (x < gridSize - 1)
                         output += "---";
@@ -173,27 +184,27 @@ namespace Advent_of_Code._2026
                     {
                         if (x == 0)
                         {
-                            grid[y, x] = path[x];
+                            grid[x, y] = path[x];
                         }
                         else
                         {
-                            grid[y, x] = path[x];
+                            grid[x, y] = path[x];
                             LIGHTS[path[x - 1]].WireID(path[x]);
                         }
                     }
                     else
                     {
-                        int upper = grid[y - 1, x];
+                        int upper = grid[x, y - 1];
                         List<int> free = LIGHTS[upper].GetFreeConnections();
 
                         if (free.Count == 1)
                         {
-                            grid[y, x] = free[0];
+                            grid[x, y] = free[0];
                             LIGHTS[free[0]].WireID(upper);
 
                             if (x > 0)
                             {
-                                LIGHTS[free[0]].WireID(grid[y, x - 1]);
+                                LIGHTS[free[0]].WireID(grid[x - 1, y]);
                             }
                         }
                     }
@@ -262,6 +273,10 @@ namespace Advent_of_Code._2026
 
             Part1.Output += $"Middle = {nr}";
         }
+
+
+        
+
 
         public override void DoPart2()
         {
